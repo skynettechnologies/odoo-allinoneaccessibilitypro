@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        All in One Accessibility Pro widget on every website page.
+
+        The widget reads its settings (color, size, position, icon, paid
+        features) from Skynet Technologies for the domain it runs on, so the
+        script tag only has to pick the EU or the non-EU script:
+
+          no_required_eu 0 (EU)      https://eu.skynettechnologies.com/...
+          no_required_eu 1 (not EU)  https://www.skynettechnologies.com/...
+
+        The loader (accessibility-loader.js) is requested directly, not through the minify
+        script: the minify script builds its own follow-up request and appends its own
+        position / icontype / iconsize to ours, which gave duplicate keys and
+        "position=undefined" / "iconsize=undefined". The query string is the saved widget
+        settings of the website (colorcode, token, position, size, icontype, iconsize, each
+        exactly once), stored by the settings page in
+        odoo_allinoneaccessibilitypro.widget_loader_query.<domain> (or without domain).
+        The token in it is the widget token of the paid plan; it is what unlocks the paid
+        widget instead of the free one.
+
+        The EU flag, the token and the query are copied to ir.config_parameter every time the
+        settings page loads or saves a website (static/src/settings/aioa_page.js, syncEuFlag,
+        syncToken and syncWidgetQuery):
+          odoo_allinoneaccessibilitypro.no_required_eu.<domain>        that website's host
+          odoo_allinoneaccessibilitypro.no_required_eu                 any other host
+          odoo_allinoneaccessibilitypro.token.<domain>                 that website's host
+          odoo_allinoneaccessibilitypro.token                          any other host
+          odoo_allinoneaccessibilitypro.widget_loader_query.<domain>   that website's host
+          odoo_allinoneaccessibilitypro.widget_loader_query            any other host
+        This template reads the key of the current host first, then the general key; without an
+        EU flag the non-EU script is used, without a stored query the default settings are sent
+        with the stored token ("&token=" stays present, even when empty: the widget reads "token"
+        off its own script URL). The keys are created at runtime (no XML record), so upgrades
+        never reset them.
+
+        Loaded for every visitor, signed-in admins included. (Do not test the
+        QWeb "editable" flag here: in Odoo 20 it is true for every website
+        designer, not only in edit mode, so it would hide the widget from
+        admins viewing their own site.)
+
+        Do not install this module together with the free
+        "All in One Accessibility" module: both would add the widget script.
+    -->
+    <template id="aioa_widget_script" inherit_id="website.layout" name="All in One Accessibility Pro Widget">
+        <xpath expr="//head" position="inside">
+            <t t-set="aioa_icp" t-value="request.env['ir.config_parameter'].sudo()"/>
+            <t t-set="aioa_host" t-value="(request.httprequest.host or '').split(':')[0].strip('.').lower()"/>
+            <t t-set="aioa_no_required_eu"
+               t-value="(aioa_icp.get_str('odoo_allinoneaccessibilitypro.no_required_eu.' + aioa_host, '') if aioa_host else '') or aioa_icp.get_str('odoo_allinoneaccessibilitypro.no_required_eu', '1')"/>
+            <t t-set="aioa_token"
+               t-value="((aioa_icp.get_str('odoo_allinoneaccessibilitypro.token.' + aioa_host, '') if aioa_host else '') or aioa_icp.get_str('odoo_allinoneaccessibilitypro.token', '')).strip()"/>
+            <t t-set="aioa_query"
+               t-value="(aioa_icp.get_str('odoo_allinoneaccessibilitypro.widget_loader_query.' + aioa_host, '') if aioa_host else '') or aioa_icp.get_str('odoo_allinoneaccessibilitypro.widget_loader_query', '') or ('colorcode=%23420083&amp;token=' + aioa_token + '&amp;position=bottom_right&amp;size=regular&amp;icontype=aioa-icon-type-1&amp;iconsize=aioa-default-icon')"/>
+            <script t-if="aioa_no_required_eu.strip() == '0'"
+                    id="aioa-adawidget"
+                    type="module"
+                    defer="defer"
+                    t-att-src="'https://eu.skynettechnologies.com/accessibility/js/accessibility-loader.js?' + aioa_query"></script>
+            <script t-else=""
+                    id="aioa-adawidget"
+                    type="module"
+                    defer="defer"
+                    t-att-src="'https://www.skynettechnologies.com/accessibility/js/accessibility-loader.js?' + aioa_query"></script>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Settings page: client action rendered by
+        static/src/settings/aioa_settings_action.js (registry "actions",
+        tag "odoo_allinoneaccessibilitypro.settings"). It loads and saves the
+        widget settings at Skynet Technologies; nothing is stored in Odoo
+        except the EU flag and the paid widget token of each website
+        (ir.config_parameter, read by views/website_templates.xml).
+        URL: /odoo/all-in-one-accessibility
+    -->
+    <record id="action_aioa_settings" model="ir.actions.client">
+        <field name="name">All in One Accessibility</field>
+        <field name="tag">odoo_allinoneaccessibilitypro.settings</field>
+        <field name="path">all-in-one-accessibility</field>
+        <field name="target">current</field>
+    </record>
+
+    <!--
+        App in the home menu. Settings administrators only: the page registers
+        the website at Skynet Technologies, opens the dashboard sign-in link
+        and writes ir.config_parameter.
+    -->
+    <menuitem id="menu_aioa_root"
+              name="All in One Accessibility"
+              action="action_aioa_settings"
+              web_icon="odoo_allinoneaccessibilitypro,static/description/icon.png"
+              groups="base.group_system"
+              sequence="90"/>
+
+</odoo>
