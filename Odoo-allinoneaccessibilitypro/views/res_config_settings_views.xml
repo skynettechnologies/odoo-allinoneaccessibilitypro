@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Odoo 16: the Website settings form has no stable anchor for this module
+        (id="website_info_settings" differs between 16.0 and saas-16.4), so the
+        settings page is opened from a menu entry under Website > Configuration
+        instead of by inheriting website.res_config_settings_view_form.
+        The "All in One Accessibility" app in the home menu stays as well.
+    -->
+    <menuitem id="menu_aioa_website_config"
+              name="All in One Accessibility"
+              parent="website.menu_website_global_configuration"
+              action="action_aioa_settings"
+              groups="base.group_system"
+              sequence="90"/>
+
+</odoo>
